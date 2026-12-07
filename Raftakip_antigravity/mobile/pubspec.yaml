@@ -1,0 +1,39 @@
+name: raftakip_mobile
+description: "RafTakip - Akıllı Son Kullanma Tarihi ve Stok Takip Sistemi Mobil Uygulaması"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Icons & Styling
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.2.1
+
+  # State Management & DI
+  flutter_riverpod: ^2.5.1
+
+  # Networking & Storage
+  dio: ^5.4.3+1
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.2.3
+
+  # Barcode Scanner & Hardware
+  mobile_scanner: ^5.1.1
+  vibration: ^2.0.1
+  audioplayers: ^6.0.0
+
+  # Date & Utils
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
