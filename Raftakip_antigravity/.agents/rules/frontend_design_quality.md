@@ -1,0 +1,11 @@
+# Frontend Tasarım Kalitesi
+- Renk, tipografi, spacing, radius, elevation ve breakpoint tasarım tokenları tanımla.
+- Yönetici paneli hiyerarşisi: risk KPI → uyarı listesi → görevler → stok/rapor.
+- Her grafik bir kararı desteklemeli; dekoratif grafik ekleme.
+- Tablolarda sıralama, filtre, sayfalama, empty/loading/error durumları bulunur.
+- 360 px genişlikten başlayarak responsive taşma kontrolü yapılır.
+- Gövde metni okunabilir; kontrast WCAG AA seviyesini hedefler.
+- Durum renkleri ikon/metinle desteklenir; renk körlüğü dikkate alınır.
+- Formlar tek kolon, mantıklı gruplar ve görünür hata özeti kullanır.
+- Animasyon işlevsel ve kısa; reduced-motion tercihi desteklenir.
+- Ortak bileşen kullan; kopya CSS ve rastgele inline stil biriktirme.
