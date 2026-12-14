@@ -1,0 +1,12 @@
+# Kullanıcı Deneyimi Kuralları
+- Market ortamında ana görev 1-2 adımda tamamlanmalı; arayüz sade olmalı.
+- Arayüz dili Türkçe; tarih GG.AA.YYYY biçiminde.
+- Renk tek başına durum anlatmaz; metin ve ikon da kullanılır.
+- Güvenli/yaklaşan/kritik/geçmiş durumları açıkça ayrılır; eşikler yapılandırılabilir.
+- Her işlemde loading, success, error ve empty state bulunur.
+- Formlarda etiket, örnek, alan bazlı hata ve doğrulama görünürdür.
+- Stok değişiminde ürün, parti, miktar ve sonuç onaylanır.
+- Geri dönüşü zor işlemlerde onay ve gerekçe istenir.
+- Personel ekranları tek elle kullanılabilir; dokunma alanları yeterince büyüktür.
+- Klavye, ekran okuyucu, kontrast ve focus görünürlüğü gözetilir (WCAG 2.2 AA hedefi).
+- Ağ hatasında kullanıcının girdiği veri mümkün olduğunca korunur.
