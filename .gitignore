@@ -1,0 +1,46 @@
+# Python & Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+db.sqlite3
+staticfiles/
+media/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/ios/Flutter/.last_build_id
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# IDE & OS
+.vscode/
+.idea/
+mobile/.idea/
+mobile/*.iml
+*.swp
+.DS_Store
+Thumbs.db
+
+# Archives & local notes
+*.zip
+*.docx

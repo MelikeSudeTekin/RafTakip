@@ -1,0 +1,126 @@
+{% extends "web/base.html" %}
+{% block title %}Personel Görevleri | RafTakip{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Personel Görevleri</h1>
+    <p class="text-muted small mb-0">Reyon kontrolü, FEFO öne alma ve SKT ayırma görevleri.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% if is_manager and form %}
+  <div class="col-12 col-lg-4">
+    <section aria-label="Yeni görev ata" class="rt-card p-3 p-md-4">
+      <h2 class="h5 fw-bold mb-3">Yeni Görev Ata</h2>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'web:tasks' %}" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.lot_batch.id_for_label }}" class="form-label fw-semibold">
+            {{ form.lot_batch.label }}
+          </label>
+          {{ form.lot_batch }}
+          {% if form.lot_batch.errors %}
+            <div class="text-danger small mt-1">{{ form.lot_batch.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.task_type.id_for_label }}" class="form-label fw-semibold">
+            {{ form.task_type.label }}
+          </label>
+          {{ form.task_type }}
+          {% if form.task_type.errors %}
+            <div class="text-danger small mt-1">{{ form.task_type.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.assigned_to.id_for_label }}" class="form-label fw-semibold">
+            {{ form.assigned_to.label }}
+          </label>
+          {{ form.assigned_to }}
+          {% if form.assigned_to.errors %}
+            <div class="text-danger small mt-1">{{ form.assigned_to.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.note.id_for_label }}" class="form-label fw-semibold">
+            {{ form.note.label }}
+          </label>
+          {{ form.note }}
+          {% if form.note.errors %}
+            <div class="text-danger small mt-1">{{ form.note.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          Görevi Ata
+        </button>
+      </form>
+    </section>
+  </div>
+  {% endif %}
+
+  <div class="col-12 {% if is_manager and form %}col-lg-8{% endif %}">
+    <section aria-label="Görev listesi" class="rt-card p-3 p-md-4">
+      <h2 class="h5 fw-bold mb-3">Görev Listesi</h2>
+
+      <form
+        method="get"
+        action="{% url 'web:tasks' %}"
+        hx-get="{% url 'web:tasks' %}"
+        hx-target="#tasks-table-region"
+        hx-swap="outerHTML"
+        class="row g-2 align-items-end mb-3"
+      >
+        <div class="col-12 col-md-4">
+          <label for="task-filter-q" class="form-label small fw-semibold mb-1">Ara</label>
+          <input
+            id="task-filter-q"
+            type="search"
+            name="q"
+            value="{{ query }}"
+            class="form-control form-control-sm"
+            placeholder="Ürün, LOT veya personel..."
+          >
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="task-filter-status" class="form-label small fw-semibold mb-1">Durum</label>
+          <select id="task-filter-status" name="status" class="form-select form-select-sm">
+            <option value="">Tümü</option>
+            {% for val, label in status_choices %}
+              <option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="task-filter-type" class="form-label small fw-semibold mb-1">Tür</label>
+          <select id="task-filter-type" name="task_type" class="form-select form-select-sm">
+            <option value="">Tümü</option>
+            {% for val, label in task_type_choices %}
+              <option value="{{ val }}" {% if task_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+            Filtrele
+          </button>
+        </div>
+      </form>
+
+      {% include "web/partials/_tasks_table.html" %}
+    </section>
+  </div>
+</div>
+{% endblock %}

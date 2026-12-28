@@ -1,0 +1,65 @@
+<div id="alerts-table-region">
+  {% if alerts %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle rt-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Seviye</th>
+            <th scope="col">Ürün</th>
+            <th scope="col">LOT</th>
+            <th scope="col">SKT</th>
+            <th scope="col">Kalan Gün</th>
+            <th scope="col">Kalan Stok</th>
+            <th scope="col" class="text-end">İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts %}
+          <tr>
+            <td>{% include "web/partials/_status_badge.html" with status=alert.alert_level %}</td>
+            <td>
+              <div class="fw-semibold">{{ alert.lot_batch.product.name }}</div>
+              <div class="small text-muted">{{ alert.lot_batch.product.barcode }}</div>
+            </td>
+            <td><code>{{ alert.lot_batch.lot_number }}</code></td>
+            <td>{{ alert.lot_batch.expiration_date|date:"d.m.Y" }}</td>
+            <td>
+              {% if alert.days_remaining < 0 %}
+                <span class="text-danger fw-semibold">{{ alert.days_remaining }} gün</span>
+              {% else %}
+                {{ alert.days_remaining }} gün
+              {% endif %}
+            </td>
+            <td>{{ alert.lot_batch.remaining_quantity }} {{ alert.lot_batch.product.unit }}</td>
+            <td class="text-end">
+              {% if not alert.is_acknowledged %}
+                <form
+                  method="post"
+                  action="{% url 'web:alert_ack' alert.id %}"
+                  hx-post="{% url 'web:alert_ack' alert.id %}"
+                  hx-target="#alerts-table-region"
+                  hx-swap="outerHTML"
+                  class="d-inline"
+                >
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-success btn-sm">
+                    Onayla
+                  </button>
+                </form>
+              {% else %}
+                <span class="small text-muted">Onaylandı</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "web/partials/_pagination.html" %}
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      <p class="mb-1 fw-semibold">Seçilen filtrelere uygun SKT uyarısı bulunamadı.</p>
+      <p class="small mb-0">Yeni uyarıları kontrol etmek için "SKT Taraması Başlat" düğmesini kullanabilirsiniz.</p>
+    </div>
+  {% endif %}
+</div>

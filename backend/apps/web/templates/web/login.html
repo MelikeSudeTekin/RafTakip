@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}
+{% block title %}Giriş Yap | RafTakip{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4 py-md-5">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-4">
+    <div class="rt-card p-4">
+      <h1 class="h4 fw-bold mb-1">RafTakip Paneli</h1>
+      <p class="text-muted small mb-4">Mağaza SKT ve FEFO stok yönetimi için oturum açın.</p>
+
+      {% if error_message or form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ error_message }}
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'web:login' %}" novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+            {{ form.username.label }}
+          </label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="text-danger small mt-1">{{ form.username.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
+            {{ form.password.label }}
+          </label>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <div class="text-danger small mt-1">{{ form.password.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          Giriş Yap
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% comment %}Semantic status badge with icon + text (never color alone).{% endcomment %}
+{% if status == "ACTIVE" %}
+  <span class="rt-badge rt-badge--safe"><span aria-hidden="true">&#10003;</span> Güvenli</span>
+{% elif status == "WARNING" %}
+  <span class="rt-badge rt-badge--warning"><span aria-hidden="true">&#9888;</span> Yaklaşan (7g)</span>
+{% elif status == "CRITICAL" %}
+  <span class="rt-badge rt-badge--critical"><span aria-hidden="true">&#9888;</span> Kritik (3g)</span>
+{% elif status == "EXPIRED" %}
+  <span class="rt-badge rt-badge--expired"><span aria-hidden="true">&#10005;</span> Geçmiş SKT</span>
+{% elif status == "DEPLETED" %}
+  <span class="rt-badge rt-badge--muted"><span aria-hidden="true">&#9675;</span> Tükendi</span>
+{% elif status == "QUARANTINED" %}
+  <span class="rt-badge rt-badge--muted"><span aria-hidden="true">&#9940;</span> Karantina</span>
+{% elif status == "PENDING" %}
+  <span class="rt-badge rt-badge--warning"><span aria-hidden="true">&#9679;</span> Bekliyor</span>
+{% elif status == "IN_PROGRESS" %}
+  <span class="rt-badge rt-badge--safe"><span aria-hidden="true">&#9654;</span> Devam Ediyor</span>
+{% elif status == "COMPLETED" %}
+  <span class="rt-badge rt-badge--safe"><span aria-hidden="true">&#10003;</span> Tamamlandı</span>
+{% elif status == "CANCELLED" %}
+  <span class="rt-badge rt-badge--muted"><span aria-hidden="true">&#10005;</span> İptal</span>
+{% else %}
+  <span class="rt-badge rt-badge--muted">{{ status }}</span>
+{% endif %}

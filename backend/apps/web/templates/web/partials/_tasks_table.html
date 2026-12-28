@@ -1,0 +1,88 @@
+<div id="tasks-table-region">
+  {% if tasks %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle rt-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Tür</th>
+            <th scope="col">Ürün / LOT</th>
+            <th scope="col">SKT</th>
+            <th scope="col">Sorumlu</th>
+            <th scope="col">Durum</th>
+            <th scope="col" class="text-end">İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ task.get_task_type_display }}</div>
+              {% if task.note %}
+                <div class="small text-muted">{{ task.note }}</div>
+              {% endif %}
+            </td>
+            <td>
+              <div>{{ task.lot_batch.product.name }}</div>
+              <div class="small text-muted">LOT: <code>{{ task.lot_batch.lot_number }}</code></div>
+            </td>
+            <td>{{ task.lot_batch.expiration_date|date:"d.m.Y" }}</td>
+            <td>{{ task.assigned_to.username }}</td>
+            <td>{% include "web/partials/_status_badge.html" with status=task.status %}</td>
+            <td class="text-end">
+              <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                {% if task.status == "PENDING" %}
+                  <form
+                    method="post"
+                    action="{% url 'web:task_transition' task.id %}"
+                    hx-post="{% url 'web:task_transition' task.id %}"
+                    hx-target="#tasks-table-region"
+                    hx-swap="outerHTML"
+                    class="d-inline"
+                  >
+                    {% csrf_token %}
+                    <input type="hidden" name="new_status" value="IN_PROGRESS">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Başlat</button>
+                  </form>
+                {% endif %}
+                {% if task.status == "PENDING" or task.status == "IN_PROGRESS" %}
+                  <form
+                    method="post"
+                    action="{% url 'web:task_transition' task.id %}"
+                    hx-post="{% url 'web:task_transition' task.id %}"
+                    hx-target="#tasks-table-region"
+                    hx-swap="outerHTML"
+                    class="d-inline"
+                  >
+                    {% csrf_token %}
+                    <input type="hidden" name="new_status" value="COMPLETED">
+                    <button type="submit" class="btn btn-success btn-sm">Tamamla</button>
+                  </form>
+                  {% if is_manager %}
+                    <form
+                      method="post"
+                      action="{% url 'web:task_transition' task.id %}"
+                      hx-post="{% url 'web:task_transition' task.id %}"
+                      hx-target="#tasks-table-region"
+                      hx-swap="outerHTML"
+                      class="d-inline"
+                    >
+                      {% csrf_token %}
+                      <input type="hidden" name="new_status" value="CANCELLED">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">İptal</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "web/partials/_pagination.html" %}
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      <p class="mb-0 fw-semibold">Gösterilecek personel görevi bulunamadı.</p>
+    </div>
+  {% endif %}
+</div>

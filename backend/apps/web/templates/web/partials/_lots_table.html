@@ -1,0 +1,40 @@
+<div id="lots-table-region">
+  {% if lots %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle rt-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Durum</th>
+            <th scope="col">Ürün</th>
+            <th scope="col">Kategori</th>
+            <th scope="col">LOT No</th>
+            <th scope="col">SKT</th>
+            <th scope="col">Kalan / İlk</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lot in lots %}
+          <tr>
+            <td>{% include "web/partials/_status_badge.html" with status=lot.status %}</td>
+            <td>
+              <div class="fw-semibold">{{ lot.product.name }}</div>
+              <div class="small text-muted">{{ lot.product.barcode }}</div>
+            </td>
+            <td>{{ lot.product.category.name }}</td>
+            <td><code>{{ lot.lot_number }}</code></td>
+            <td>{{ lot.expiration_date|date:"d.m.Y" }}</td>
+            <td>
+              <strong>{{ lot.remaining_quantity }}</strong> / {{ lot.initial_quantity }} {{ lot.product.unit }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "web/partials/_pagination.html" %}
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      <p class="mb-0 fw-semibold">Seçilen filtrelere uygun LOT/parti kaydı bulunamadı.</p>
+    </div>
+  {% endif %}
+</div>

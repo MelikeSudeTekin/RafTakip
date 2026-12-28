@@ -1,0 +1,176 @@
+{% extends "web/base.html" %}
+{% block title %}Yönetici Paneli &amp; Risk | RafTakip{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Yönetici Paneli</h1>
+    <p class="text-muted small mb-0">Risk özeti, SKT uyarıları ve aktif mağaza operasyonları.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <form
+      method="post"
+      action="{% url 'web:alert_scan' %}"
+      hx-post="{% url 'web:alert_scan' %}"
+      hx-target="#alerts-table-region"
+      hx-swap="outerHTML"
+      hx-indicator="#scan-indicator"
+      class="m-0"
+    >
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+        SKT Taraması Başlat
+      </button>
+      <span id="scan-indicator" class="htmx-indicator small text-muted ms-1">Taranıyor...</span>
+    </form>
+    <a href="{% url 'web:expiry_waste_csv' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+      CSV Rapor İndir
+    </a>
+  </div>
+</div>
+
+<!-- 1. Risk KPI Özeti -->
+<section aria-label="Risk KPI özeti" class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="rt-card rt-kpi-card rt-kpi-card--critical p-3 h-100">
+      <div class="small text-muted fw-semibold">Kritik (3 gün)</div>
+      <div class="rt-kpi-value text-danger mt-1">{{ kpis.critical_count }}</div>
+      <div class="small text-muted">parti</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="rt-card rt-kpi-card rt-kpi-card--warning p-3 h-100">
+      <div class="small text-muted fw-semibold">Yaklaşan (7 gün)</div>
+      <div class="rt-kpi-value mt-1">{{ kpis.warning_count }}</div>
+      <div class="small text-muted">parti</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="rt-card rt-kpi-card rt-kpi-card--expired p-3 h-100">
+      <div class="small text-muted fw-semibold">Geçmiş SKT</div>
+      <div class="rt-kpi-value mt-1">{{ kpis.expired_count }}</div>
+      <div class="small text-muted">parti</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="rt-card rt-kpi-card p-3 h-100">
+      <div class="small text-muted fw-semibold">Açık Uyarı</div>
+      <div class="rt-kpi-value mt-1">{{ kpis.unacknowledged_alerts_count }}</div>
+      <div class="small text-muted">onaysız</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="rt-card rt-kpi-card p-3 h-100">
+      <div class="small text-muted fw-semibold">Açık Görevler</div>
+      <div class="rt-kpi-value mt-1">{{ kpis.open_tasks_count }}</div>
+      <div class="small text-muted">adet</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="rt-card rt-kpi-card rt-kpi-card--safe p-3 h-100">
+      <div class="small text-muted fw-semibold">Aktif Stok</div>
+      <div class="rt-kpi-value mt-1">{{ kpis.active_stock_units }}</div>
+      <div class="small text-muted">birim</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SKT Uyarı Listesi ve Filtreler -->
+<section aria-label="SKT uyarı listesi" class="rt-card p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 fw-bold mb-0">SKT Risk Uyarıları</h2>
+  </div>
+
+  <form
+    method="get"
+    action="{% url 'web:dashboard' %}"
+    hx-get="{% url 'web:dashboard' %}"
+    hx-target="#alerts-table-region"
+    hx-swap="outerHTML"
+    hx-indicator="#alerts-filter-indicator"
+    class="row g-2 align-items-end mb-3"
+  >
+    <div class="col-12 col-md-3">
+      <label for="filter-q" class="form-label small fw-semibold mb-1">Ürün / Barkod / LOT</label>
+      <input
+        id="filter-q"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        class="form-control form-control-sm"
+        placeholder="Ara..."
+      >
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="filter-level" class="form-label small fw-semibold mb-1">Seviye</label>
+      <select id="filter-level" name="level" class="form-select form-select-sm">
+        <option value="">Tümü</option>
+        {% for val, label in alert_levels %}
+          <option value="{{ val }}" {% if level == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="filter-ack" class="form-label small fw-semibold mb-1">Onay Durumu</label>
+      <select id="filter-ack" name="acknowledged" class="form-select form-select-sm">
+        <option value="open" {% if acknowledged == "open" %}selected{% endif %}>Onaysız</option>
+        <option value="acked" {% if acknowledged == "acked" %}selected{% endif %}>Onaylı</option>
+        <option value="all" {% if acknowledged == "all" %}selected{% endif %}>Tümü</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filter-cat" class="form-label small fw-semibold mb-1">Kategori</label>
+      <select id="filter-cat" name="category" class="form-select form-select-sm">
+        <option value="">Tüm kategoriler</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+        Filtrele
+      </button>
+      <span id="alerts-filter-indicator" class="htmx-indicator small text-muted">...</span>
+    </div>
+  </form>
+
+  {% include "web/partials/_alerts_table.html" %}
+</section>
+
+<!-- 3. Açık Personel Görevleri Özeti -->
+<section aria-label="Açık personel görevleri" class="rt-card p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">Açık Görevler</h2>
+    <a href="{% url 'web:tasks' %}" class="btn btn-outline-primary btn-sm">Tüm Görevler &rarr;</a>
+  </div>
+  {% if open_tasks %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle rt-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Görev</th>
+            <th scope="col">Ürün / LOT</th>
+            <th scope="col">Sorumlu</th>
+            <th scope="col">Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in open_tasks %}
+          <tr>
+            <td class="fw-semibold">{{ task.get_task_type_display }}</td>
+            <td>{{ task.lot_batch.product.name }} <span class="text-muted small">({{ task.lot_batch.lot_number }})</span></td>
+            <td>{{ task.assigned_to.username }}</td>
+            <td>{% include "web/partials/_status_badge.html" with status=task.status %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">Şu anda açık personel görevi bulunmuyor.</p>
+  {% endif %}
+</section>
+{% endblock %}

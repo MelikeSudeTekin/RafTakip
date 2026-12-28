@@ -1,0 +1,151 @@
+{% extends "web/base.html" %}
+{% block title %}Stok &amp; FEFO Yönetimi | RafTakip{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Stok &amp; FEFO Yönetimi</h1>
+    <p class="text-muted small mb-0">LOT/parti kabulü, deterministik FEFO stok çıkışı ve stok düzeltme.</p>
+  </div>
+  <div>
+    <a href="{% url 'web:expiry_waste_csv' %}?{{ query_suffix }}" class="btn btn-outline-secondary btn-sm fw-semibold">
+      CSV Rapor İndir
+    </a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- LOT Kabulü -->
+  <div class="col-12 col-lg-4">
+    <section aria-label="LOT kabul formu" class="rt-card p-3 p-md-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Yeni LOT Kabulü</h2>
+      {% if intake_form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ intake_form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" action="{% url 'web:inventory' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="intake">
+        {% for field in intake_form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">LOT Kabul Et</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- FEFO Stok Çıkışı -->
+  <div class="col-12 col-lg-4">
+    <section aria-label="FEFO stok çıkış formu" class="rt-card p-3 p-md-4 h-100">
+      <h2 class="h5 fw-bold mb-3">FEFO Stok Çıkışı</h2>
+      <p class="small text-muted">En yakın SKT'li uygun partiden başlayarak otomatik düşüm yapar.</p>
+      {% if fefo_form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ fefo_form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" action="{% url 'web:inventory' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="fefo_out">
+        {% for field in fefo_form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">FEFO Çıkış Uygula</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Stok Düzeltme / Fire -->
+  <div class="col-12 col-lg-4">
+    <section aria-label="Stok düzeltme ve fire formu" class="rt-card p-3 p-md-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Düzeltme / Fire</h2>
+      {% if adjust_form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ adjust_form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" action="{% url 'web:inventory' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="adjust">
+        {% for field in adjust_form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-outline-danger w-100 fw-semibold">Düzeltmeyi Kaydet</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- LOT / Parti Listesi -->
+<section aria-label="LOT ve parti stok tablosu" class="rt-card p-3 p-md-4">
+  <h2 class="h5 fw-bold mb-3">LOT / Parti Stokları</h2>
+
+  <form
+    method="get"
+    action="{% url 'web:inventory' %}"
+    hx-get="{% url 'web:inventory' %}"
+    hx-target="#lots-table-region"
+    hx-swap="outerHTML"
+    class="row g-2 align-items-end mb-3"
+  >
+    <div class="col-12 col-md-3">
+      <label for="inv-filter-q" class="form-label small fw-semibold mb-1">Ürün / Barkod / LOT</label>
+      <input
+        id="inv-filter-q"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        class="form-control form-control-sm"
+        placeholder="Ara..."
+      >
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="inv-filter-status" class="form-label small fw-semibold mb-1">Durum</label>
+      <select id="inv-filter-status" name="status" class="form-select form-select-sm">
+        <option value="">Tümü</option>
+        {% for val, label in lot_statuses %}
+          <option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="inv-filter-cat" class="form-label small fw-semibold mb-1">Kategori</label>
+      <select id="inv-filter-cat" name="category" class="form-select form-select-sm">
+        <option value="">Tüm kategoriler</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="inv-filter-sort" class="form-label small fw-semibold mb-1">Sıralama</label>
+      <select id="inv-filter-sort" name="sort" class="form-select form-select-sm">
+        <option value="fefo" {% if sort == "fefo" %}selected{% endif %}>FEFO (SKT Artan)</option>
+        <option value="-exp" {% if sort == "-exp" %}selected{% endif %}>SKT Azalan</option>
+        <option value="qty" {% if sort == "qty" %}selected{% endif %}>Kalan Adet Artan</option>
+        <option value="-qty" {% if sort == "-qty" %}selected{% endif %}>Kalan Adet Azalan</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-semibold">Filtrele</button>
+    </div>
+  </form>
+
+  {% include "web/partials/_lots_table.html" %}
+</section>
+{% endblock %}
